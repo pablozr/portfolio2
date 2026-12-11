@@ -1,0 +1,141 @@
+/* Peças de loja: ripas da porta e passagens entre seções. Quem move é movimento.ts, igual em todo navegador. */
+@layer components {
+  /* ---------- toldo ---------- */
+  .toldo { --ang: 24deg; --saia: 0deg; --p: 1; --listra: clamp(44px, 7.15vw, 110px); position: relative; height: clamp(170px, 30svh, 290px); overflow: clip; background: var(--color-cal); }
+  .toldo-tubo { position: absolute; inset: 0 0 auto; height: 16px; background: linear-gradient(#7d1a13, #e2665c 30%, #a51d14 60%, #5d0f0a); }
+  .toldo-lona, .toldo-saia { background: repeating-linear-gradient(90deg, var(--color-vermelho) 0 var(--listra), #fffdf4 0 calc(var(--listra) * 2)); }
+  .toldo-lona { position: absolute; inset: 8px -4% auto; height: 74%; transform-origin: 50% 0; transform: perspective(620px) rotateX(var(--ang)); transform-style: preserve-3d; }
+  .toldo-lona::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(46 13 22 / .42), rgb(46 13 22 / 0) 45%, rgb(255 255 255 / .16) 92%, rgb(46 13 22 / .2)); }
+  .toldo-saia { position: absolute; inset: 100% 0 auto; height: 46px; transform-origin: 50% 0; transform: rotateX(calc(var(--saia) - var(--ang))); mask: linear-gradient(#000 0 0) 0 0 / 100% 50% no-repeat, radial-gradient(50% 100% at 50% 0, #000 98%, #0000) 0 100% / var(--listra) 50.5% repeat-x; }
+  .toldo-sombra { position: absolute; inset: 0; transform-origin: 50% 0; transform: scaleY(var(--p)); background: linear-gradient(rgb(46 13 22 / .5), rgb(46 13 22 / .22) 70%, rgb(46 13 22 / 0)); }
+
+  /* ---------- porta vaivém e papel de vitrine: só existem com o motor ligado ---------- */
+  .vaivem, .papel { display: none; position: absolute; inset: 0 0 auto; z-index: 3; height: min(100%, 100svh); overflow: clip; pointer-events: none; }
+  .vaivem { background: rgb(46 13 22 / calc(.55 * (1 - var(--vao, 0)))); }
+  .vaivem-folha {
+    --vidro: min(13vw, 12svh); --cx: 62%; --cy: 24svh;
+    position: absolute; inset: 0 50% 0 0; transform-origin: 0 50%; transform: translateX(50vw) perspective(1500px) translateX(-50vw) rotateY(var(--gira, 0deg)); backface-visibility: hidden; border-top: 10px solid #12050a;
+    background:
+      linear-gradient(#c3cfc9, #8fa39b) 50% calc(100% - 5svh) / 86% 20svh no-repeat,
+      linear-gradient(90deg, #1d070d, #6e2334 5%, #571a29 60%, #6e2334 97%, #1d070d);
+  }
+  /* imagem pronta em vez de gradiente redondo: o celular não engasga na primeira vez que desenha */
+  .vaivem-folha::before { content: ""; position: absolute; left: var(--cx); top: var(--cy); width: calc(var(--vidro) * 2.4); aspect-ratio: 1; translate: -50% -50%; background: url(/img/vigia.webp) 0 0 / 100% 100%; }
+  .vaivem-folha + .vaivem-folha { --cx: 38%; inset: 0 0 0 50%; transform-origin: 100% 50%; transform: translateX(-50vw) perspective(1500px) translateX(50vw) rotateY(calc(var(--gira, 0deg) * -1)); }
+
+  .papel > div {
+    --cor: #e6dccb; position: absolute; inset: -14px auto -30px 0; transform-origin: 0 0; box-shadow: 0 0 22px rgb(46 13 22 / .35);
+    background:
+      linear-gradient(100deg, rgb(46 13 22 / .1), #0000 18% 60%, rgb(46 13 22 / .08) 84%, rgb(255 255 255 / .35)),
+      repeating-linear-gradient(rgb(46 13 22 / .13) 0 1px, rgb(255 255 255 / .6) 1px 3px, #0000 22px calc(17svh - 30px), rgb(46 13 22 / .07) 17svh), var(--cor);
+  }
+  /* fita que segura a folha */
+  .papel > div::before, .papel > div::after { content: ""; position: absolute; top: 34px; left: -14px; width: 84px; height: 26px; rotate: -34deg; background: var(--color-vermelho); }
+  .papel > div::after { left: auto; right: -14px; rotate: 34deg; }
+  .papel > :nth-child(1) { left: -2%; width: 25%; }
+  .papel > :nth-child(2) { left: 21%; width: 22%; --cor: #ded2bf; transform-origin: 100% 0; --giro: -1; --d: .34s; }
+  .papel > :nth-child(3) { left: 41%; width: 24%; --d: .12s; z-index: 1; }
+  .papel > :nth-child(4) { left: 63%; width: 20%; --cor: #ded2bf; transform-origin: 100% 0; --giro: -1; --d: .46s; }
+  .papel > :nth-child(5) { left: 81%; width: 22%; --d: .22s; }
+  @media (max-width: 899px) {
+    .papel > :nth-child(1) { width: 40%; }
+    .papel > :nth-child(2) { left: 34%; width: 36%; }
+    .papel > :nth-child(3) { left: 66%; width: 38%; }
+    .papel > :nth-child(n + 4) { display: none; }
+  }
+  .solta .papel > div { animation: despenca 1.15s var(--d, 0s) both; }
+  /* solta um canto, balança na outra fita e cai */
+  @keyframes despenca {
+    0% { transform: none; animation-timing-function: cubic-bezier(.5, 0, .5, 1); }
+    30% { transform: rotate(calc(var(--giro, 1) * 13deg)); animation-timing-function: ease-in-out; }
+    46% { transform: rotate(calc(var(--giro, 1) * 8deg)); animation-timing-function: cubic-bezier(.55, 0, 1, .6); }
+    99% { transform: translateY(115svh) rotate(calc(var(--giro, 1) * 34deg)); visibility: visible; }
+    100% { transform: translateY(115svh) rotate(calc(var(--giro, 1) * 34deg)); visibility: hidden; }
+  }
+
+  /* ---------- varal de lâmpadas ---------- */
+  .varal { --fundo: clamp(60px, 11svh, 110px); position: relative; height: calc(var(--fundo) + 120px); overflow-x: clip; clip-path: inset(0 0 -120px); pointer-events: none; background: var(--color-vinho); }
+  .varal svg { position: absolute; inset: 0 0 auto; width: 100%; height: var(--fundo); overflow: visible; }
+  .varal path { fill: none; stroke: #12050a; stroke-width: 4; vector-effect: non-scaling-stroke; }
+  .lampada { position: absolute; top: calc(var(--y) * var(--fundo) - 2px); width: 0; transform-origin: 50% 0; transform: rotate(var(--balanco, 0deg)); }
+  .lampada::before { content: ""; position: absolute; left: -7px; width: 14px; height: 20px; border-radius: 2px 2px 4px 4px; background: linear-gradient(90deg, #12050a, #5d3b45, #12050a); }
+  .lampada i { position: absolute; top: 17px; left: -15px; width: 30px; height: 36px; border-radius: 46% 46% 50% 50% / 36% 36% 62% 62%; background: #fff6d8; opacity: .16; transition: opacity .18s; }
+  /* a luz na parede */
+  .lampada::after { content: ""; position: absolute; top: -115px; left: -150px; width: 300px; height: 300px; background: url(/img/luz.webp); opacity: 0; transition: opacity .35s; }
+  html:not(.viva) .lampada i, .lampada.acesa i, html:not(.viva) .lampada::after, .lampada.acesa::after { opacity: 1; }
+  @media (max-width: 899px) { .lampada:nth-of-type(even) { display: none; } }
+
+  /* ---------- grade pantográfica ---------- */
+  .grade { display: none; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; fill: none; }
+  .grade-xis { stroke: #5c9380; stroke-width: 5; }
+  .grade-barra { stroke: #3e6f5f; stroke-width: 11; }
+  .grade-brilho { stroke: var(--color-esmalte); stroke-width: 4; }
+
+  /* ---------- ripas ---------- */
+  .ripas { position: absolute; inset: 0; z-index: 1; }
+  .regua { position: absolute; height: var(--ripa); width: 1px; }
+  .regua-caixa { height: var(--caixa); }
+  .ripa {
+    position: absolute; inset: 0 0 auto; height: calc(var(--ripa) + .5px); overflow: hidden; will-change: transform; box-shadow: 0 4px 0 #1d070d;
+    background:
+      linear-gradient(90deg, rgb(46 13 22 / .2), #0000 14%, rgb(255 255 255 / .26) 34%, #0000 60%, rgb(46 13 22 / .16)),
+      linear-gradient(rgb(46 13 22 / .5) 0 1px, #d9f1e8 1px 3px, #b4dfd1 18%, var(--color-esmalte) 48%, #8fc6b4 82%, #74ab99 95%, #4f8070);
+  }
+  /* a mesma luz passa por cima da tinta, bem mais fraca */
+  .ripa::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(255 255 255 / .3), #0000 26% 66%, rgb(46 13 22 / .2)); }
+  .ripa .porta-tinta { position: absolute; left: 0; right: 0; }
+  .ripa .botao { visibility: hidden; }
+
+  /* ---------- com movimento ---------- */
+  @media (prefers-reduced-motion: no-preference) {
+    /* título: já chega com a primeira linha à vista e assenta */
+    .js h2[data-entra] { translate: 0 45%; clip-path: inset(-.2em -.2em 45%); transition: translate .7s var(--ease-porta), clip-path .7s var(--ease-porta); }
+    .js h2[data-entra].entrou { translate: 0 0; clip-path: inset(-.2em -.2em 0); }
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (min-height: 500px) {
+    /* o espaço já nasce no tamanho certo; antes do motor a porta sobe junto com a página */
+    .js .porta { --palmo: 0; height: 100svh; min-height: 0; z-index: 2; overflow: clip; }
+    .js .porta-folha { position: absolute; inset: calc(var(--caixa) + var(--ripa) * (1.7 + var(--palmo))) 0 0; min-height: 0; padding: 0; }
+    .js .fachada > .porta { --palmo: 4; margin-bottom: -100svh; }
+    .js .porta-pe p { line-height: var(--ripa); }
+    .js .fachada { overflow: clip; height: calc(216svh - var(--caixa) - var(--ripa) * 4); }
+    .js .chegada { top: calc(106svh - var(--caixa) - var(--ripa) * 4); }
+    .js .loja { position: sticky; top: 0; min-height: 0; }
+    .js .fecho { height: 165svh; }
+    .js .palco { position: sticky; top: 0; height: 100svh; overflow: clip; }
+    .js .dentro { height: 100svh; }
+    .js .porta-fim { position: absolute; inset: 0; }
+
+    .viva .fachada > .porta { position: sticky; top: 0; }
+    .viva .porta { background: none; pointer-events: none; }
+    .viva .porta-folha { z-index: 2; }
+    .viva .porta-folha :is(a, footer) { pointer-events: auto; }
+    /* a letra que se vê é a das ripas; a de verdade fica no lugar, para leitor de tela */
+    .viva .porta-folha :is(h1, h2, p, em) { color: transparent; }
+    .viva :is(.vaivem, .papel, .grade) { display: block; }
+    /* trilhos e o escuro embaixo da caixa */
+    .viva .porta::before { --t: linear-gradient(90deg, #2e0d16 0 1px, #5c9380 1px, #b9e1d4 35%, #6fa693 60%, #2e0d16); content: ""; position: absolute; inset: 0; z-index: 3; background: var(--t) 0 0 / var(--trilho) 100% no-repeat, var(--t) 100% 0 / var(--trilho) 100% no-repeat; }
+    .viva .porta-fim::after { --escuro: 1.3; }
+    /* com a porta aberta o escuro recua, para não manchar o nome da loja */
+    .viva .fachada > .porta::after { opacity: calc(1 - .9 * var(--abre, 0)); }
+    .viva .porta::after { content: ""; position: absolute; inset: 0 0 auto; height: calc(var(--caixa) + var(--ripa) * var(--escuro, 2.2)); background: linear-gradient(#12050a 55%, rgb(18 5 10 / 0)); }
+
+    /* a caixa da porta do fim: chega com a seção e encaixa atrás do cabeçalho */
+    .viva .palco::before { content: ""; position: absolute; inset: 0 0 auto; z-index: 4; height: var(--caixa); background: linear-gradient(#b4dfd1, #86bbaa); border-bottom: 3px solid var(--color-vinho); }
+    @media (max-width: 899px) { .viva .dentro-texto { padding-right: calc(7vw + 18px); } }
+
+    /* a loja clareia conforme a porta abre */
+    .loja::after { content: ""; position: absolute; inset: 0; background: #12050a; opacity: calc(.5 * (1 - var(--abre, 1))); pointer-events: none; }
+    .robo { transform-origin: 50% 100%; transform: scale(calc(.9 + .1 * var(--abre, 1))); }
+    /* o nome acende quando a porta já passou por ele */
+    .viva .loja-texto { opacity: 0; transition: opacity .2s; }
+    .viva .loja-texto.acesa { opacity: 1; animation: acende .5s; }
+  }
+  @keyframes acende { 0% { opacity: 0; } 25% { opacity: .75; } 45% { opacity: .25; } 100% { opacity: 1; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .botao { transition: none; }
+    .caixa-zap, .comanda, .ramos dd { animation: none; }
+  }
+}

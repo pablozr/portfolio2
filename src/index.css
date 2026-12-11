@@ -1,0 +1,257 @@
+@import "tailwindcss";
+@import "./passagens.css";
+
+@theme {
+  --color-cal: #f0f6f1;
+  --color-vinho: #2e0d16;
+  --color-lavado: #694b52;
+  --color-esmalte: #a5d6c6;
+  --color-vermelho: #c4261b;
+  --font-letreiro: "Passion One", Impact, sans-serif;
+  --font-pintada: "Fraunces", Georgia, serif;
+  --font-sans: "Gabarito Variable", system-ui, sans-serif;
+  --ease-porta: cubic-bezier(.16, 1, .3, 1);
+}
+
+:root {
+  --caixa: 60px;
+  --lado: 20px;
+  --trilho: 9px;
+  --fresta: 17svh;
+  --ripa: min(8.4vw, 4.7svh);
+  /* sulco, brilho do esmalte e sombra de cada ripa */
+  --aco: linear-gradient(rgb(46 13 22 / .2) 0 1px, rgb(255 255 255 / .34) 1px 3px, rgb(255 255 255 / 0) 7px 55%, rgb(46 13 22 / .09));
+}
+@media (min-width: 900px) {
+  :root { --caixa: 68px; --lado: 4vw; --trilho: 22px; --ripa: min(2.55vw, 3.9svh); }
+}
+
+/* celular baixo: menos fresta e letras que cabem na porta */
+@media (max-width: 899px) and (max-height: 740px) {
+  :root { --fresta: 10svh; --ripa: min(8.4vw, 4.1svh); }
+  .porta-pe p { font-size: 1.0625rem !important; }
+  .robo { height: 41svh !important; }
+}
+
+@layer base {
+  html { background: var(--color-cal); -webkit-text-size-adjust: 100%; }
+  body { font-family: var(--font-sans); font-size: 1.125rem; line-height: 1.5; color: var(--color-vinho); overflow-x: clip; }
+  h1, h2, h3 { font-family: var(--font-letreiro); font-weight: 700; letter-spacing: -.015em; }
+  h2 { font-size: clamp(3.4rem, 7.4vw, 7rem); line-height: .88; padding-bottom: .16em; text-wrap: balance; }
+  h3 { font-size: 2rem; line-height: 1; }
+  em { font-family: var(--font-pintada); font-weight: 900; font-style: italic; font-size: .9em; letter-spacing: -.035em; color: var(--color-vermelho); }
+  img, video { display: block; max-width: none; width: 100%; height: auto; }
+  button { cursor: pointer; }
+  button:disabled { cursor: default; }
+  :focus-visible { outline: 3px solid var(--color-vinho); outline-offset: 3px; }
+  .loja :focus-visible, .levelai :focus-visible, .ramos :focus-visible { outline-color: var(--color-esmalte); }
+  /* rolagem suave só depois de tocar num link da página */
+  @media (prefers-reduced-motion: no-preference) { html:focus-within { scroll-behavior: smooth; } }
+}
+
+@layer components {
+  .so-mesa { display: none; }
+  @media (min-width: 900px) { .so-mesa { display: inline; } .so-cel { display: none; } }
+
+  .botao {
+    display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 56px; padding: .5rem 1.4rem;
+    background: var(--color-vermelho); color: var(--color-cal); border-radius: 4px; font-weight: 600; font-size: 1.125rem; line-height: 1.2;
+    transition: background-color .2s, translate .2s var(--ease-porta);
+  }
+  .botao:hover:not(:disabled) { background: #a51d14; }
+  .botao:active:not(:disabled) { translate: 0 2px; }
+  .botao:disabled { background: var(--color-lavado); }
+  .botao-vinho { background: var(--color-vinho); }
+  .botao-vinho:hover:not(:disabled) { background: #4a1826; }
+  .fio { display: inline-flex; align-items: center; min-height: 48px; font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+  .fio:hover { text-decoration-thickness: 4px; }
+  /* plaquinha que diz o que o trabalho é */
+  .estado { width: fit-content; border: 2px solid; padding: .15rem .7rem .2rem; font-weight: 600; font-size: 1rem; }
+
+  /* caixa do rolo: a porta some aqui dentro */
+  .caixa {
+    position: fixed; inset: 0 0 auto; z-index: 20; height: var(--caixa); padding-inline: var(--lado);
+    display: flex; align-items: center; justify-content: space-between; overflow: clip;
+    background: linear-gradient(#b9e1d4, #8fc4b2 45%, #7fb6a4); border-bottom: 3px solid var(--color-vinho);
+  }
+  .marca { font-family: var(--font-letreiro); font-size: 1.9rem; white-space: nowrap; line-height: 44px; letter-spacing: -.01em; }
+  .caixa-zap {
+    display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding-inline: 1rem; border-radius: 4px;
+    background: var(--color-vermelho); color: var(--color-cal); font-weight: 600; font-size: 1.0625rem;
+    animation: cai .5s var(--ease-porta);
+  }
+  @media (max-width: 340px) { .marca { font-size: 1.6rem; } .loja .robo { height: 34svh !important; } }
+  @keyframes cai { from { translate: 0 -64px; } }
+
+  /* ---------- a porta ----------
+     Aqui ela é um bloco pintado, em sequência com a loja. Com movimento, vira ripas soltas (passagens.css). */
+  .fachada { position: relative; background: var(--color-vinho); }
+  .chegada { position: absolute; bottom: 100svh; }
+  .porta { position: relative; background: var(--aco) 0 0 / 100% var(--ripa), var(--color-esmalte); }
+  .porta-folha { display: flex; flex-direction: column; min-height: inherit; padding-top: calc(var(--caixa) + var(--ripa) * .7); }
+  .fachada > .porta { min-height: max(100svh - var(--fresta), 440px); }
+  .porta-tinta { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: var(--ripa); padding: 0 var(--lado) var(--ripa); }
+  .letreiro { font-family: var(--font-letreiro); font-weight: 700; letter-spacing: -.015em; }
+  .fachada :is(h1, .letreiro) { font-size: calc(var(--ripa) * 2.6); line-height: calc(var(--ripa) * 2); }
+  .porta-pe { display: grid; gap: calc(var(--ripa) * .6); }
+  .porta-pe p { font-size: 1.25rem; line-height: 1.3; font-weight: 600; max-width: 25em; text-wrap: pretty; }
+  .puxador {
+    position: relative; display: flex; align-items: center; justify-content: center; min-height: 52px; font-weight: 600; font-size: 1.0625rem;
+    background: linear-gradient(#a9d8c9 0 2px, #86bbaa 3px, #78af9c 70%, #6aa18e); border-top: 2px solid rgb(46 13 22 / .55); border-bottom: 5px solid var(--color-vinho);
+  }
+  .puxador:hover { background: #93c6b5; }
+  .puxador::after { content: ""; position: absolute; top: calc(100% + 5px); left: 50%; width: 92px; height: 13px; translate: -50% 0; background: #5c9380; border-radius: 0 0 6px 6px; }
+  @media (min-width: 900px) {
+    .fachada :is(h1, .letreiro) { font-size: calc(var(--ripa) * 5); line-height: calc(var(--ripa) * 4); }
+    .porta-pe { display: flex; align-items: center; justify-content: space-between; gap: 3rem; }
+    .porta-pe p { font-size: 1.6rem; }
+    .porta-pe .botao { font-size: 1.3rem; min-height: 68px; padding-inline: 2rem; flex: none; }
+  }
+
+  /* ---------- dentro da loja ---------- */
+  .loja { position: relative; height: 100svh; min-height: 560px; overflow: clip; color: var(--color-cal); background: linear-gradient(var(--color-vinho) 0 84%, #54202d 84% 84.4%, #431824 84.4%); }
+  .loja-texto { position: relative; z-index: 1; padding: calc(var(--caixa) + 24px) var(--lado) 0; display: grid; gap: .8rem; }
+  .loja h2 { font-size: clamp(4rem, 22vw, 6rem); line-height: .8; color: var(--color-esmalte); }
+  .loja-texto p:last-child { max-width: 22em; text-wrap: pretty; }
+  .robo { position: absolute; bottom: 1.5svh; left: 50%; translate: -50% 0; width: auto; height: min(112vw, 47svh); }
+  @media (min-width: 900px) {
+    .loja-texto { padding-top: calc(var(--caixa) + 9svh); width: 50%; gap: 1.6rem; font-size: 1.4rem; }
+    /* texto na metade esquerda, robô na direita: um nunca chega no outro */
+    .loja h2 { font-size: min(12vw, 27svh); }
+    .robo { left: auto; right: 3vw; translate: none; height: min(86svh, 52vw); }
+  }
+
+  /* captura larga (16:10) e celular (1:2) na mesma linha, com a mesma altura */
+  .levelai { background: var(--color-vinho); color: var(--color-cal); padding: 24px var(--lado) 72px; display: grid; gap: 32px; }
+  .levelai-celular { width: min(72vw, 320px); margin-inline: auto; }
+  .levelai-celular .fio { margin-top: .5rem; }
+  .levelai .quadro { border: 2px solid #6b3543; }
+  @media (min-width: 900px) {
+    .levelai { padding-block: 56px 96px; grid-template-columns: 1.6fr .5fr; gap: 28px; align-items: start; }
+    .levelai-celular { width: 100%; }
+  }
+
+  /* ---------- moldura das capturas: nada passa na frente da imagem ---------- */
+  .quadro { overflow: clip; border: 2px solid var(--color-vinho); background: var(--color-vinho); }
+
+  /* ---------- Suisse ---------- */
+  .suisse { padding: 56px var(--lado) 80px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .suisse-texto { display: grid; gap: 1rem; justify-items: start; align-content: start; }
+  .suisse-texto p:not(.estado) { max-width: 30em; }
+  .suisse-celular { width: min(72vw, 320px); margin-inline: auto; }
+  .suisse-largo img { aspect-ratio: 16 / 8.6; object-fit: cover; object-position: 0 0; }
+  @media (min-width: 900px) {
+    .suisse { padding-block: 72px 128px; grid-template-columns: minmax(0, 1fr) min(27vw, 380px, 50svh - 60px); gap: 56px 6vw; }
+    .suisse-texto { gap: 1.4rem; font-size: 1.3rem; }
+    .suisse-largo { grid-column: 1; }
+    /* o celular acompanha a leitura dentro da coluna dele */
+    .suisse-celular { grid-column: 2; grid-row: 1 / 3; width: 100%; align-self: start; position: sticky; top: calc(var(--caixa) + 28px); }
+  }
+
+  /* ---------- mesa ---------- */
+  .mesa { position: relative; padding: 80px var(--lado); background: var(--color-esmalte); display: grid; gap: 40px; }
+  .mesa em { color: #a51d14; }
+  .mesa-texto { display: grid; gap: 1rem; align-content: start; }
+  .mesa-texto p:not(.estado) { max-width: 30em; }
+  .mesa-demo { display: grid; gap: 16px; }
+  .cardapio { background: var(--color-cal); padding: 20px; }
+  .cardapio-topo { display: flex; justify-content: space-between; align-items: baseline; color: var(--color-lavado); font-size: 1rem; }
+  .cardapio-topo strong { font-family: var(--font-letreiro); font-size: 2.4rem; line-height: 1; color: var(--color-vinho); }
+  .cardapio li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 12px; border-bottom: 2px solid rgb(46 13 22 / .16); font-weight: 600; line-height: 1.25; }
+  .cardapio small { display: block; font-size: 1rem; font-weight: 400; color: var(--color-lavado); }
+  .conta { display: flex; align-items: center; }
+  .conta button { width: 46px; height: 46px; font-size: 1.6rem; line-height: 1; border: 2px solid var(--color-vinho); border-radius: 4px; }
+  .conta button:hover:not(:disabled) { background: var(--color-esmalte); }
+  .conta button:disabled { opacity: .35; }
+  .conta output { width: 40px; text-align: center; font-variant-numeric: tabular-nums; }
+  .cardapio .botao { width: 100%; margin-top: 18px; }
+  .painel { background: var(--color-vinho); color: var(--color-cal); display: grid; grid-template-rows: auto 1fr; }
+  .painel-topo { padding: 14px 20px; font-weight: 600; border-bottom: 6px solid #12050a; }
+  .painel-boca { height: 226px; overflow: clip; padding-inline: 20px; }
+  /* ponta do papel esperando na boca da impressora */
+  .painel-espera { font-family: var(--font-letreiro); font-size: 2.4rem; line-height: 1; color: #cfa9b3; text-wrap: balance; }
+  .painel-espera::before { content: ""; display: block; height: 30px; margin-bottom: 20px; background: #fffdf4; mask: var(--serrilha); }
+  .painel { --serrilha: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 8px) no-repeat, conic-gradient(from -45deg at 50% 100%, #000 90deg, #0000 0) 0 100% / 16px 8.5px repeat-x; }
+  .comanda {
+    background: #fffdf4; color: var(--color-vinho); padding: 18px 18px 26px; font-variant-numeric: tabular-nums;
+    mask: var(--serrilha); animation: imprime .9s var(--ease-porta) both;
+  }
+  .comanda-mesa { font-family: var(--font-letreiro); font-size: 2.6rem; line-height: 1; margin-bottom: .4rem; }
+  .comanda li, .comanda-pago { display: flex; justify-content: space-between; }
+  .comanda-pago { margin-top: .6rem; padding-top: .5rem; border-top: 2px dashed; font-weight: 700; font-size: 1.3rem; color: var(--color-vermelho); }
+  @keyframes imprime { from { translate: 0 calc(30px - 100%); } }
+  @media (min-width: 900px) {
+    .mesa { padding-block: 120px; grid-template-columns: 5fr 7fr; gap: 6vw; align-items: center; }
+    .mesa-texto { gap: 1.4rem; font-size: 1.3rem; }
+    .mesa-demo { grid-template-columns: 1.15fr 1fr; gap: 24px; }
+    .cardapio { padding: 32px; }
+    .painel-boca { height: auto; min-height: 300px; }
+  }
+
+  /* ---------- propostas ---------- */
+  .propostas { position: relative; padding: 80px var(--lado); display: grid; grid-template-columns: minmax(0, 1fr); gap: 56px; overflow-x: clip; }
+  .propostas-topo { display: grid; gap: 1rem; }
+  .propostas-topo p { max-width: 30em; }
+  .proposta { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .proposta figcaption { display: grid; gap: .6rem; justify-items: start; align-content: start; }
+  /* no celular a moldura aproxima o título da página para dar para ler */
+  .proposta .quadro { aspect-ratio: 10 / 9; min-height: 0; contain: size; }
+  .proposta img { width: 200%; }
+  .proposta-b .quadro { aspect-ratio: 400 / 384; }
+  .proposta-a img { margin-left: -8%; }
+  @media (min-width: 900px) {
+    .propostas { padding-block: 128px; gap: 88px; }
+    .propostas-topo { gap: 1.4rem; font-size: 1.3rem; }
+    .proposta { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 4vw; align-items: end; font-size: 1.2rem; }
+    .proposta-b { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+    .proposta-b .quadro { order: 2; }
+    .proposta .quadro { aspect-ratio: 800 / 362; }
+    .proposta-b .quadro { aspect-ratio: 800 / 384; }
+    .proposta img { width: 100%; margin: 0; }
+    .proposta h3 { font-size: 3rem; }
+  }
+
+  /* ---------- ramos ---------- */
+  .ramos { background: var(--color-vinho); color: var(--color-cal); padding: 40px var(--lado) 80px; display: grid; gap: 32px; justify-items: start; }
+  .ramos h2 { color: var(--color-esmalte); }
+  .ramos legend { margin-bottom: 1rem; }
+  .ramos fieldset { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ramos label { position: relative; }
+  .ramos input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .ramos label span { display: flex; align-items: center; min-height: 48px; padding-inline: 1rem; border: 2px solid var(--color-esmalte); border-radius: 4px; font-weight: 600; }
+  .ramos label:hover span { background: #4a1826; }
+  .ramos input:checked + span { background: var(--color-esmalte); color: var(--color-vinho); }
+  .ramos input:focus-visible + span { outline: 3px solid var(--color-cal); outline-offset: 3px; }
+  .ramos-lista { width: 100%; }
+  .ramos dl > div { padding-block: 16px; border-top: 2px solid rgb(165 214 198 / .35); min-height: 124px; }
+  .ramos dt { font-family: var(--font-letreiro); font-size: 2.4rem; line-height: 1; color: var(--color-esmalte); }
+  /* só a resposta troca; Site, Sistema e Automação ficam parados */
+  .ramos dd { font-size: 1.25rem; line-height: 1.35; margin-top: .3rem; max-width: 26em; animation: troca .4s var(--ease-porta) backwards; }
+  .ramos div:nth-child(2) > dd { animation-delay: .05s; }
+  .ramos div:nth-child(3) > dd { animation-delay: .1s; }
+  @keyframes troca { from { translate: 0 10px; opacity: 0; } }
+  @media (min-width: 900px) {
+    .ramos { padding-block: 56px 120px; gap: 40px; }
+    .ramos h2 { font-size: min(10vw, 10rem); }
+    .ramos label span { font-size: 1.3rem; min-height: 56px; padding-inline: 1.5rem; }
+    .ramos dl > div { display: grid; grid-template-columns: 5fr 7fr; align-items: center; min-height: 0; padding-block: 20px; }
+    .ramos dt { font-size: 4.6rem; }
+    .ramos dd { font-size: 1.7rem; margin: 0; }
+  }
+
+  /* ---------- fechou? ---------- */
+  .dentro { position: relative; background: var(--color-cal); display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+  .dentro img { height: 100%; max-height: 72svh; object-fit: cover; object-position: 50% 22%; }
+  .dentro-texto { padding: 28px var(--lado) 64px; display: grid; gap: .8rem; }
+  .dentro h2 { font-size: clamp(2.9rem, 6.4vw, 6.4rem); }
+  .porta-fim { min-height: 100svh; }
+  .porta-fim :is(h2, .letreiro) { font-size: min(27vw, 52svh); line-height: .9; letter-spacing: -.025em; padding-bottom: .1em; }
+  .porta-fim .porta-tinta { justify-content: center; gap: calc(var(--ripa) * 1.2); }
+  .soleira { position: relative; padding: 14px var(--lado); background: #74ab99; border-top: 2px solid rgb(46 13 22 / .5); border-bottom: 5px solid var(--color-vinho); font-size: 1rem; font-weight: 600; }
+  @media (min-width: 900px) {
+    .dentro { grid-template: 100svh / 1fr 1fr; }
+    .dentro h2 { font-size: min(12vw, 25svh); line-height: .84; }
+    .dentro img { order: 2; height: 100svh; max-height: none; object-position: 50% 20%; }
+    .dentro-texto { align-content: end; padding-bottom: 12svh; font-size: 1.4rem; gap: 1.4rem; }
+  }
+}
