@@ -1,0 +1,72 @@
+﻿.edicao,.caixa{background:#f6f3eb;color:#221c1a}
+.caixa{border:0;box-shadow:none;padding-inline:3vw}
+.marca::before{display:none}
+.marca{font-size:34px;letter-spacing:-.06em;color:#bd2b15}
+.edicao{padding:var(--caixa) 3vw 4vw;display:grid;grid-template-columns:32% minmax(0,1fr);gap:2vw 5vw}
+.edicao h1{grid-column:1/-1;line-height:1;border-top:1px solid;padding-top:1.1vw}
+.edicao h1 svg{width:100%;display:block;fill:#bc2915;font:700 201px var(--font-letreiro);letter-spacing:-6px;overflow:visible}
+.sumario{display:flex;flex-direction:column;justify-content:space-between;gap:28px}
+.oferta p{font-size:clamp(34px,4.4vw,100px);line-height:.96;letter-spacing:-.055em;font-weight:550}
+#cta-porta{display:inline-flex;align-items:center;justify-content:space-between;gap:26px;margin-top:1.7vw;background:#bc2915;color:#fffaf0;font-weight:600;padding:0 18px;font-size:clamp(17px,1.4vw,28px);min-height:50px}
+#cta-porta span{font-size:1.3em}
+#cta-porta:hover{background:#221c1a}
+.escolhas{display:grid;border-bottom:1px solid #221c1a66}
+.escolhas button{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #221c1a66;min-height:clamp(48px,4.4vw,90px);font-size:clamp(19px,1.9vw,40px);letter-spacing:-.035em}
+.escolhas button span{font-size:clamp(14px,1.1vw,22px);letter-spacing:0}
+.escolhas button[aria-pressed=true]{color:#b12612}
+.escolhas button[aria-pressed=true] strong::before{content:"→ ";font-weight:400}
+.capa{display:block;align-self:start}
+.projetor{background:#161418;overflow:clip;aspect-ratio:1.6;display:grid;place-items:center}
+.projetor img{height:100%;width:100%;min-height:0;object-fit:contain}
+.capa>div:last-child{display:flex;align-items:center;justify-content:space-between;min-height:48px;font-size:clamp(16px,1.38vw,28px);border-bottom:1px solid}
+.capa:hover span{color:#b12612}
+.bancada{display:block}
+#tino{display:grid;grid-template-columns:minmax(0,35fr) minmax(0,57fr);gap:32px 5vw;align-items:center;background:#201c19;color:#f6eddf}
+#tino h2{color:#ffad74;font-size:clamp(75px,9vw,170px)}
+#tino .estado{font-size:clamp(18px,1.5vw,32px);margin:0 0 10px}
+.telas-tino{grid-area:1/2/3/3;min-width:0}
+.telas-tino .trocar{margin:0 0 20px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.telas-tino button{padding:0 4px}
+.telas-tino .quadro{border-color:#926e55;background:#15120e}
+.telas-tino .ampliar{background:#3c3029;padding:0 14px}
+.telas-tino img{aspect-ratio:1200/760}
+#tino .aula{display:grid;grid-template-columns:1fr 68px;gap:14px 8px;background:none;border:0;border-top:1px solid #ffe5d2a1;border-radius:0;box-shadow:none;padding:20px 0 0;min-height:0}
+#tino .aula h3{align-self:center;font-size:clamp(27px,2.6vw,55px)}
+#tino .pizza{grid-area:1/2;float:none;width:100%;margin:0}
+.aula p,.aula .trocar{grid-column:1/-1}
+.aula .trocar{display:grid;grid-template-columns:repeat(3,1fr)}
+.aula .trocar button{padding-inline:4px}
+#tino button[aria-pressed=true]{background:#ffad74;color:#201c19}
+.aula p:last-child{min-height:4.5em}
+@media(max-width:999px){
+.edicao{grid-template-columns:minmax(0,1fr);gap:20px;padding:var(--caixa) 5vw 40px}
+.caixa{padding-inline:5vw}
+.sumario{gap:22px}
+.oferta{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.oferta p{font-size:5.9vw}
+#cta-porta{margin:0;gap:6px;font-size:clamp(14px,2.9vw,20px);padding:0 10px;min-height:46px}
+.escolhas{grid-template-columns:repeat(4,1fr);border-top:1px solid #221c1a66}
+.escolhas button{font-size:clamp(16px,3vw,24px);border:none;justify-content:center;min-height:46px}
+.escolhas button span,.escolhas button[aria-pressed=true] strong::before{display:none}
+.escolhas button[aria-pressed=true]{box-shadow:inset 0 -3px #bc2915}
+#tino{grid-template-columns:minmax(0,1fr);gap:24px}
+.telas-tino{grid-area:auto}
+.telas-tino .trocar button{font-size:clamp(14px,3vw,18px)}
+}
+@media(max-width:535px){
+.oferta{display:grid;gap:18px;justify-items:start}
+.oferta p{font-size:10.3vw}
+#cta-porta{font-size:17px;gap:20px;padding:0 15px}
+.edicao h1{padding-top:3vw}
+.edicao{gap:16px}
+.telas-tino .trocar{grid-template-columns:1fr 1fr 1.4fr 1.2fr;gap:4px}
+}
+@media(prefers-reduced-motion:no-preference){
+.projetor.troca img,.telas-tino img{animation:projecao .52s cubic-bezier(.22,.75,.23,1)}
+@keyframes projecao{from{clip-path:inset(0 0 0 65%);transform:scale(1.04)}to{clip-path:inset(0);transform:none}}
+.escolhas strong,#cta-porta span{transition:transform .3s var(--ease-porta)}
+.escolhas button:hover strong{transform:translateX(5px)}
+#cta-porta:hover span{transform:translate(3px,-3px)}
+}
+html:not(.js) :is(.escolhas,.telas-tino .trocar,#tino .aula){display:none}
+

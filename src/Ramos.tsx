@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { zap } from './config'
+import { Loja } from './Loja'
 import { Zap } from './pecas'
 
 const RAMOS = [
@@ -15,13 +16,14 @@ export function Ramos() {
   const r = RAMOS[i]
   return (
     <section className="ramos" id="ramos">
-      <h2 data-entra>Qual é a sua porta?</h2>
+      <h2 data-entra>E no seu negócio?</h2>
       <fieldset>
         <legend>Escolha o ramo e veja o que dá para fazer.</legend>
         {RAMOS.map((x, j) => (
           <label key={x.nome}><input type="radio" name="ramo" value={x.nome} checked={i === j} onChange={() => setI(j)} /><span>{x.nome}</span></label>
         ))}
       </fieldset>
+      <Loja i={i} nome={i===4?"Sua loja":r.nome} />
       <div className="ramos-lista" aria-live="polite">
         <dl>
           <div><dt>Site</dt><dd key={r.site}>{r.site}</dd></div>
@@ -29,7 +31,25 @@ export function Ramos() {
           <div><dt>Automação</dt><dd key={r.automacao}>{r.automacao}</dd></div>
         </dl>
       </div>
+      {i < 2 && <Agenda key={r.nome} clinica={i===1} />}
       <a className="botao" href={zap(`Oi, Pablo! Vi seus trabalhos e quero conversar sobre ${r.meu}.`)} target="_blank" rel="noopener"><Zap /> Falar sobre {r.meu}</a>
     </section>
   )
+}
+function Agenda({clinica}:{clinica:boolean}){
+  const [hora,setHora]=useState('')
+  return <div className="agenda">
+    <div>
+      <h3>Teste a agenda</h3>
+      <p>Escolha um horário de exemplo. Nenhuma reserva será feita.</p>
+      <div className="horas">
+        {['9h','11h30','14h','16h30'].map(h=>
+          <button key={h} aria-pressed={hora===h} onClick={()=>setHora(h)}>{h}</button>)}
+      </div>
+    </div>
+    <div aria-live="polite" className="lembrete">
+      <strong>Na tela do cliente</strong>
+      <p key={hora}>{hora ? (clinica ? 'Sua consulta' : 'Seu corte') + ' ficou para amanhã às '+hora+'. Pode confirmar?' : 'O lembrete vai aparecer aqui.'}</p>
+    </div>
+  </div>
 }

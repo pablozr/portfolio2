@@ -127,35 +127,29 @@ function montar() {
   const raiz = document.documentElement
   raiz.classList.add('viva')
 
-  const fachada = acha('.fachada'), loja = acha('.loja'), lojaTexto = acha('.loja-texto')
   const fecho = acha('.fecho'), caixa = acha('.caixa')
   const toldo = acha('.toldo'), mesa = acha('.mesa'), propostas = acha('.propostas'), varal = acha('.varal')
   const grade = acha<SVGElement>('.grade')
   const lampadas = [...varal.querySelectorAll<HTMLElement>('.lampada')]
   const [xis, barras, brilho] = grade.querySelectorAll('path')
 
-  const topo = new Cortina(acha('.fachada > .porta'))
   const fim = new Cortina(acha('.porta-fim'))
-  const mTopo = new Mola(0, 45, 9.5)
   const mToldo = new Mola(0, 85, 8), mSaia = new Mola(0, 70, 4)
   const mVaivem = new Mola(0, 24, 4.1)
   const mVaral = new Mola(0, 42, 2.6)
   const mGrade = new Mola(0, 130, 17)
 
-  let H = 0, puxa = 1, gw = 0, gh = 0, aberto = 90
-  let fechada = false, vaivem = false, solta = false, abrindo = true, primeira = true, medido = false
+  let H = 0, gw = 0, gh = 0, aberto = 90
+  let fechada = false, vaivem = false, solta = false, primeira = true, medido = false
   let y = scrollY, vy = 0, antes = 0, quadro = 0
 
   const pedir = () => { if (!quadro) quadro = requestAnimationFrame(tudo) }
 
   function medir() {
-    H = loja.offsetHeight
+    H = fecho.querySelector<HTMLElement>(".palco")!.offsetHeight
     // a folha só some quando fica de quina para quem olha; com 90 graus ainda taparia o texto
     aberto = 93 + Math.atan(mesa.offsetWidth / 2 / 1500) * 180 / Math.PI
-    topo.medir()
     fim.medir()
-    // quem chega pelo link "Ver os trabalhos" já encontra a porta toda aberta
-    puxa = Math.max(1, (topo.aberta - topo.palmo) / (acha('.chegada').offsetTop * .96))
     const b = grade.getBoundingClientRect()
     gw = b.width
     gh = b.height
@@ -184,15 +178,12 @@ function montar() {
     const dt = antes ? prende((agora - antes) / 1000, .001, .05) : 1 / 60
     antes = agora
     const alto = (e: Element) => e.getBoundingClientRect().top / H
-    const rolado = -fachada.getBoundingClientRect().top
     const tToldo = alto(toldo), tMesa = alto(mesa), tProp = alto(propostas), tVaral = alto(varal), tFecho = alto(fecho)
     const novo = scrollY
     vy += ((novo - y) / dt - vy) * .35
     y = novo
     if (Math.abs(vy) < 1) vy = 0
 
-    if (abrindo && rolado > 4) { abrindo = false; mTopo.k = 270; mTopo.c = 23 }
-    const aTopo = Math.min(topo.aberta, topo.palmo + Math.max(0, rolado) * puxa)
     const pToldo = prende((.98 - tToldo) / .55)
     const pGrade = prende((.95 - tFecho) / .72)
     const balanco = prende(vy * .012, -16, 16)
@@ -203,7 +194,6 @@ function montar() {
 
     if (primeira) {
       // quem recarrega no meio da página encontra tudo no lugar, sem peça correndo
-      if (rolado > 4) mTopo.x = aTopo
       mToldo.x = pToldo
       mGrade.x = pGrade
       mVaivem.x = vaivem ? aberto : 0
@@ -214,10 +204,6 @@ function montar() {
 
     const n = Math.ceil(dt / .006), h = dt / n
     for (let i = 0; i < n; i++) {
-      mTopo.passo(aTopo, h)
-      topo.x = mTopo.x
-      topo.v = mTopo.v
-      topo.passo(h)
       if (!fechada) {
         fim.v += (60 * (fim.aberta - fim.x) - 15 * fim.v) * h
         fim.x += fim.v * h
@@ -241,13 +227,6 @@ function montar() {
       mGrade.passo(pGrade, h)
     }
 
-    if (rolado < H * 2.4 || medido) {
-      topo.pintar()
-      const abre = prende((mTopo.x - topo.palmo) / (topo.aberta - topo.palmo)).toFixed(3)
-      loja.style.setProperty('--abre', abre)
-      topo.el.style.setProperty('--abre', abre)
-      lojaTexto.classList.toggle('acesa', H - mTopo.x < H * .3)
-    }
     if (tFecho < 1.1 || medido) {
       fim.pintar()
       desenharGrade(prende(mGrade.x))
@@ -267,7 +246,7 @@ function montar() {
       lampadas.forEach((l, i) => l.classList.toggle('acesa', i < acesas - .2))
     }
 
-    const quieto = !vy && mTopo.parada(aTopo) && topo.folga.parada(0, .02) && fim.folga.parada(0, .02)
+    const quieto = !vy && fim.folga.parada(0, .02)
       && (fechada ? !fim.x && !fim.v : Math.abs(fim.aberta - fim.x) < .5)
       && mToldo.parada(pToldo, .002) && mSaia.parada(0) && mVaivem.parada(vaivem ? aberto : 0) && mVaral.parada(0) && mGrade.parada(pGrade, .002)
     if (quieto) antes = 0
@@ -275,26 +254,21 @@ function montar() {
   }
 
   // teclado: o botão focado nunca fica dentro do rolo
-  const focoTopo = () => { if (topo.x > topo.palmo + H * .3) scrollTo({ top: 0 }) }
   const focoFim = () => { if (!fechada) scrollTo({ top: raiz.scrollHeight }) }
 
   const ro = new ResizeObserver(medir)
-  ro.observe(loja)
-  ro.observe(topo.folha)
+  ro.observe(fim.folha)
   document.fonts.ready.then(() => { if (raiz.classList.contains('viva')) medir() })
   addEventListener('scroll', pedir, { passive: true })
-  topo.el.addEventListener('focusin', focoTopo)
   fim.el.addEventListener('focusin', focoFim)
 
   return () => {
     ro.disconnect()
     cancelAnimationFrame(quadro)
     removeEventListener('scroll', pedir)
-    topo.el.removeEventListener('focusin', focoTopo)
     fim.el.removeEventListener('focusin', focoFim)
-    topo.desfazer()
     fim.desfazer()
-    for (const e of [loja, topo.el, toldo, mesa, varal]) e.removeAttribute('style')
+    for (const e of [toldo, mesa, varal]) e.removeAttribute('style')
     raiz.classList.remove('viva')
   }
 }

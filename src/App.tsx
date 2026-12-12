@@ -1,13 +1,18 @@
+﻿import {Alpes,Flor,useCartazes} from './Oficina'
+import {Canal} from './Canal'
+import { Som, Laboratorio } from './Mostra'
 import { useEffect, useState } from 'react'
 import { zap } from './config'
+import { Galeria, Ampliar, Indice } from './Vitrine'
 import { Mesa } from './Mesa'
 import { ligar } from './movimento'
 import { Ramos } from './Ramos'
-import { Grade, Papel, Toldo, Varal, Video, Zap } from './pecas'
+import { Grade, Toldo, Varal, Video, Zap } from './pecas'
 
 const OI = 'Oi, Pablo! Vi seus trabalhos e quero conversar sobre o meu negócio.'
 
 export default function App() {
+  useCartazes()
   const [aberta, setAberta] = useState(false)
 
   useEffect(() => {
@@ -25,79 +30,74 @@ export default function App() {
   return (
     <>
       <header className="caixa">
-        <a href="#topo" className="marca">Pablo Farina</a>
+        <a href="#topo" className="marca" aria-label="Portfólio de Pablo Farina, início"><i aria-hidden="true"/>Portfólio</a>
+        <a className="atalho" href="#cloudrs">Meu trabalho ↓</a>
         {aberta && <a href={zap(OI)} target="_blank" rel="noopener" className="caixa-zap"><Zap /> Conversar</a>}
+        <Indice />
       </header>
 
       <main id="topo">
-        <div className="fachada">
-          <section className="porta">
-            <div className="porta-folha">
-              <div className="porta-tinta">
-                <h1>
-                  Seu negócio <br />de porta <br className="so-cel" /><em>aberta</em> <br className="so-mesa" />no <br className="so-cel" />celular.
-                </h1>
-                <div className="porta-pe">
-                  <p>Eu sou o Pablo e faço sites, sistemas e automações para negócios como o seu.</p>
-                  <a id="cta-porta" href={zap(OI)} target="_blank" rel="noopener" className="botao"><Zap /> Conversar no WhatsApp</a>
-                </div>
-              </div>
-              <a href="#levelai" className="puxador">Ver os trabalhos</a>
-            </div>
-          </section>
-
-          <section className="loja" aria-labelledby="t-levelai">
+        <Canal oi={OI} />
+        <Som />
+        <div className="academia">
+          <section id="levelai" className="loja" aria-labelledby="t-levelai">
             <div className="loja-texto">
               <h2 id="t-levelai">LevelAI Academy</h2>
-              <p className="estado">Projeto meu</p>
-              <p>Página de vendas de um curso online. O robô recebe quem chega e a página explica o resto.</p>
+              <p className="estado">Página de curso</p>
+              <p>Da apresentação do curso à inscrição, com o robô da LevelAI acompanhando a leitura.</p>
             </div>
-            <img className="robo" src="/img/robo-760.avif" srcSet="/img/robo-760.avif 760w, /img/robo-1400.avif 1400w" sizes="(min-width: 900px) 50vw, 90vw" width={760} height={848} alt="Robô de armadura branca e pelo laranja, mascote da LevelAI Academy" />
+            <div className="orbita"><img className="robo" src="/img/robo-760.avif" srcSet="/img/robo-760.avif 760w, /img/robo-1400.avif 1400w" sizes="(min-width: 900px) 50vw, 90vw" width={760} height={848} alt="Robô de armadura branca e pelo laranja, mascote da LevelAI Academy" /></div>
           </section>
-          <span id="levelai" className="chegada" />
+
         </div>
 
         <section className="levelai" aria-label="Como é a página da LevelAI Academy">
           <div className="quadro levelai-largo">
+            <Ampliar foto={0} />
             <img src="/img/levelai-largo-800.avif" srcSet="/img/levelai-largo-800.avif 800w, /img/levelai-largo-1600.avif 1600w" sizes="(min-width: 900px) 70vw, 100vw" width={1600} height={1000} loading="lazy" decoding="async" alt="Página da LevelAI no computador, com o robô ao lado do título" />
           </div>
           <Video />
         </section>
 
         <Toldo />
-        <section className="suisse">
+        <section id="suisse" className="suisse">
           <div className="suisse-texto">
-            <h2 data-entra>Na Suíça, o <em>orçamento</em> começa pelo site.</h2>
-            <p className="estado">Cliente, site no ar</p>
-            <p>A Suisse Débarras esvazia casas, apartamentos e empresas. A pessoa escolhe a região onde mora e pede o orçamento em cinco passos.</p>
+            <Alpes/><h2 data-entra>Suisse Débarras</h2>
+            <p className="estado">Site no ar</p>
+            <p>Precisa esvaziar um imóvel na Suíça? Escolha a região e peça um orçamento em cinco passos.</p>
             <p>O site fala francês, inglês e italiano.</p>
             <a className="fio" href="https://suisse-debarras.ch" target="_blank" rel="noopener">Abrir suisse-debarras.ch</a>
           </div>
           <div className="quadro suisse-celular">
+            <Ampliar foto={1} />
             <img src="/img/suisse-celular-480.avif" srcSet="/img/suisse-celular-480.avif 480w, /img/suisse-celular-780.avif 780w" sizes="(min-width: 900px) 380px, 72vw" width={780} height={1560} loading="lazy" decoding="async" alt="Primeiro passo do orçamento no celular: escolher a região da Suíça pelo brasão" />
           </div>
           <div className="quadro suisse-largo">
+            <Ampliar foto={2} />
             <img src="/img/suisse-largo-800.avif" srcSet="/img/suisse-largo-800.avif 800w, /img/suisse-largo-1600.avif 1600w" sizes="(min-width: 900px) 60vw, 100vw" width={1600} height={1000} loading="lazy" decoding="async" alt="Página inicial da Suisse Débarras no computador" />
           </div>
         </section>
 
         <Mesa />
+        <Laboratorio />
 
-        <section className="propostas">
-          <Papel />
+        <section id="clinicas" className="propostas">
+          
           <div className="propostas-topo">
-            <h2 data-entra>Duas clínicas, só na <em>ideia</em>.</h2>
-            <p>São propostas: desenhei para mostrar como o site poderia ficar. Essas clínicas não são minhas clientes.</p>
+            <Flor/><h2 data-entra>Dois estudos para clínicas.</h2>
+            <p>Duas propostas de como apresentar tratamentos e facilitar o primeiro contato. As clínicas não são clientes.</p>
           </div>
           <figure className="proposta proposta-a">
             <div className="quadro">
-              <img src="/img/lifelaser-1200.avif" width={1200} height={750} loading="lazy" decoding="async" alt="Proposta de página para a LifeLaser Clinic" />
+              <Ampliar foto={3} />
+            <img src="/img/lifelaser-1200.avif" width={1200} height={750} loading="lazy" decoding="async" alt="Proposta de página para a LifeLaser Clinic" />
             </div>
             <figcaption><p className="estado">Proposta</p><h3>LifeLaser Clinic</h3><p>Página para uma clínica de depilação a laser.</p></figcaption>
           </figure>
-          <figure className="proposta proposta-b">
+          <figure id="conexao" className="proposta proposta-b">
             <div className="quadro">
-              <img src="/img/conexao-1200.avif" width={1200} height={750} loading="lazy" decoding="async" alt="Proposta de página para a Clínica Conexão Mental" />
+              <Ampliar foto={4} />
+            <img src="/img/conexao-1200.avif" width={1200} height={750} loading="lazy" decoding="async" alt="Proposta de página para a Clínica Conexão Mental" />
             </div>
             <figcaption><p className="estado">Proposta</p><h3>Clínica Conexão Mental</h3><p>Página para uma clínica de saúde mental.</p></figcaption>
           </figure>
@@ -106,13 +106,13 @@ export default function App() {
         <Varal />
         <Ramos />
 
-        <section className="fecho" aria-label="Contato">
+        <section id="pablo" className="fecho" aria-label="Contato">
           <div className="palco">
             <div className="dentro">
               <img src="/img/pablo-720.avif" width={720} height={900} loading="lazy" decoding="async" alt="Retrato de Pablo Farina" />
               <div className="dentro-texto">
-                <h2 data-entra>Quem levanta a porta</h2>
-                <p>Sou o Pablo Farina. Eu desenho a página e programo o que funciona por trás dela.</p>
+                <h2 data-entra>Pablo Farina</h2>
+                <p>Eu desenho as telas e programo o que acontece depois do clique. Do agendamento ao aviso que chega no celular.</p>
               </div>
               <Grade />
             </div>
@@ -131,6 +131,7 @@ export default function App() {
           </div>
         </section>
       </main>
+      <Galeria />
     </>
   )
 }

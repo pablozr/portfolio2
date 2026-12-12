@@ -89,7 +89,7 @@
   /* ---------- com movimento ---------- */
   @media (prefers-reduced-motion: no-preference) {
     /* título: já chega com a primeira linha à vista e assenta */
-    .js h2[data-entra] { translate: 0 45%; clip-path: inset(-.2em -.2em 45%); transition: translate .7s var(--ease-porta), clip-path .7s var(--ease-porta); }
+    .js h2[data-entra] { translate: 0 8px; clip-path: inset(-.2em -.2em 45%); transition: translate .7s var(--ease-porta), clip-path .7s var(--ease-porta); }
     .js h2[data-entra].entrou { translate: 0 0; clip-path: inset(-.2em -.2em 0); }
   }
 
@@ -97,10 +97,10 @@
     /* o espaço já nasce no tamanho certo; antes do motor a porta sobe junto com a página */
     .js .porta { --palmo: 0; height: 100svh; min-height: 0; z-index: 2; overflow: clip; }
     .js .porta-folha { position: absolute; inset: calc(var(--caixa) + var(--ripa) * (1.7 + var(--palmo))) 0 0; min-height: 0; padding: 0; }
-    .js .fachada > .porta { --palmo: 4; margin-bottom: -100svh; }
+    .js .fachada > .porta { --palmo: 1; margin-bottom: -100svh; }
     .js .porta-pe p { line-height: var(--ripa); }
-    .js .fachada { overflow: clip; height: calc(216svh - var(--caixa) - var(--ripa) * 4); }
-    .js .chegada { top: calc(106svh - var(--caixa) - var(--ripa) * 4); }
+    .js .fachada { overflow: clip; height: calc(216svh - var(--caixa) - var(--ripa)); }
+    .js .chegada { top: calc(106svh - var(--caixa) - var(--ripa)); }
     .js .loja { position: sticky; top: 0; min-height: 0; }
     .js .fecho { height: 165svh; }
     .js .palco { position: sticky; top: 0; height: 100svh; overflow: clip; }

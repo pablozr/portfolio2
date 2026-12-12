@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./passagens.css";
+@import "./vitrine.css";
 
 @theme {
   --color-cal: #f0f6f1;
@@ -255,3 +256,4 @@
     .dentro-texto { align-content: end; padding-bottom: 12svh; font-size: 1.4rem; gap: 1.4rem; }
   }
 }
+
